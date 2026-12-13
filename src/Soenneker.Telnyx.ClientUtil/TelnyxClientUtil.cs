@@ -16,17 +16,16 @@ namespace Soenneker.Telnyx.ClientUtil;
 public sealed class TelnyxClientUtil : ITelnyxClientUtil
 {
     private readonly AsyncSingleton<TelnyxOpenApiClient> _client;
-    private readonly ITelnyxHttpClient _httpClientUtil;
 
     public TelnyxClientUtil(ITelnyxHttpClient httpClientUtil)
     {
-        _httpClientUtil = httpClientUtil;
-        _client = new AsyncSingleton<TelnyxOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<TelnyxOpenApiClient>(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<TelnyxOpenApiClient> CreateClient(CancellationToken token)
+    private static async ValueTask<TelnyxOpenApiClient> CreateClient(object state, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(token).NoSync();
+        var httpClientUtil = (ITelnyxHttpClient)state;
+        HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
         var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
