@@ -15,6 +15,7 @@ namespace Soenneker.Telnyx.ClientUtil;
 /// <inheritdoc cref="ITelnyxClientUtil" />
 public sealed class TelnyxClientUtil : ITelnyxClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<TelnyxOpenApiClient> _client;
 
     public TelnyxClientUtil(ITelnyxHttpClient httpClientUtil)
@@ -27,7 +28,7 @@ public sealed class TelnyxClientUtil : ITelnyxClientUtil
         var httpClientUtil = (ITelnyxHttpClient)state;
         HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
         return new TelnyxOpenApiClient(requestAdapter);
     }
